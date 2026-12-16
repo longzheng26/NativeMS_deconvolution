@@ -1,0 +1,22 @@
+{
+  "min_charge": 4,
+  "max_charge": 60,
+  "min_envelope_states": 2,
+  "snr_sigma": 3.0,
+  "prominence_frac": 0.02,
+  "cov_threshold": 0.7,
+  "cov_time_bins": 30,
+  "mass_min": 5000.0,
+  "mass_max": 250000.0,
+  "mass_group_tol": 50.0,
+  "mz_tol_ppm": 60.0,
+  "peak_merge_ppm": 20.0,
+  "rt_merge_tol_min": 1.0,
+  "ladder_min_intensity_frac": 0.002,
+  "deconv_grid_da": 10.0,
+  "deconv_prominence": 0.05,
+  "pinned_ranges": [],
+  "default_time_range": null,
+  "output_dir": "",
+  "last_file": ""
+}

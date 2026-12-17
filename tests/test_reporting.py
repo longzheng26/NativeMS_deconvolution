@@ -67,14 +67,36 @@ def test_generate_outputs_respects_toggles():
 def test_image_scale_changes_resolution():
     res = _res()
     with tempfile.TemporaryDirectory() as td:
-        d1, d3 = os.path.join(td, "s1"), os.path.join(td, "s3")
-        cfg1 = AppConfig(out_html=False, out_excel=False, image_scale=1.0)
-        cfg3 = AppConfig(out_html=False, out_excel=False, image_scale=3.0)
-        p1 = generate_outputs(res, "s.raw", cfg1, out_dir=d1)[0]
-        p3 = generate_outputs(res, "s.raw", cfg3, out_dir=d3)[0]
-        assert os.path.getsize(p3) > os.path.getsize(p1)
-        # 3x supersampling -> 3x the pixel dimensions in the PNG header
+        # scales 4.0 and 5.0 are both above the 2K floor, so the pixel
+        # dimensions scale linearly with the supersampling factor
+        d4, d5 = os.path.join(td, "s4"), os.path.join(td, "s5")
+        cfg4 = AppConfig(out_html=False, out_excel=False, image_scale=4.0)
+        cfg5 = AppConfig(out_html=False, out_excel=False, image_scale=5.0)
+        p4 = generate_outputs(res, "s.raw", cfg4, out_dir=d4)[0]
+        p5 = generate_outputs(res, "s.raw", cfg5, out_dir=d5)[0]
+        assert os.path.getsize(p5) > os.path.getsize(p4)
         import struct
-        w1 = struct.unpack(">I", open(p1, "rb").read(24)[16:20])[0]
-        w3 = struct.unpack(">I", open(p3, "rb").read(24)[16:20])[0]
-        assert w3 == 3 * w1
+
+        def dims(p):
+            with open(p, "rb") as fh:
+                return struct.unpack(">II", fh.read(24)[16:24])
+
+        w4, h4 = dims(p4)
+        w5, h5 = dims(p5)
+        # larger scale -> larger image
+        assert (w5, h5) > (w4, h4)
+        # 5x vs 4x supersampling -> 5/4 the pixel dimensions in the header
+        assert w5 * 4 == w4 * 5 and h5 * 4 == h4 * 5
+
+
+def test_images_at_least_2k_even_at_scale_one():
+    """Every output PNG is at least 2K (2560x1440) regardless of scale."""
+    res = _res()
+    with tempfile.TemporaryDirectory() as td:
+        cfg = AppConfig(out_html=False, out_excel=False, image_scale=1.0)
+        paths = generate_outputs(res, "s.raw", cfg, out_dir=td)
+        import struct
+        for p in paths:
+            with open(p, "rb") as fh:
+                w, h = struct.unpack(">II", fh.read(24)[16:24])
+            assert w >= 2560 and h >= 1440, (p, w, h)

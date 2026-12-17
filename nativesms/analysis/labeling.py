@@ -17,21 +17,37 @@ from __future__ import annotations
 
 from typing import Dict, List, Tuple
 
-# tab20 qualitative palette as RGB tuples (0..1), embedded so the package
-# has no matplotlib dependency, plus a fixed permutation so that adjacent
-# species ids never receive similar hues.
-# Matte species palette (v0.6.0): desaturated, low-gloss colours that stay
-# distinguishable on the warm matte UI background (SEARCH: labeling).
+# Fixed 20-colour qualitative palette as RGB tuples (0..1), embedded so the
+# package has no matplotlib dependency; the ordering keeps adjacent species
+# ids on clearly different hues.
+# Vivid, high-contrast species palette (SEARCH: labeling).  Every entry is
+# saturated and dark enough to stay readable as text/lines on a white page
+# or in the PNG reports -- the old muted tab20-style values washed out.
 _TAB20 = [
-    (0.373, 0.490, 0.612), (0.690, 0.478, 0.353), (0.443, 0.569, 0.443),
-    (0.659, 0.388, 0.361), (0.510, 0.439, 0.580), (0.569, 0.518, 0.439),
-    (0.682, 0.510, 0.569), (0.522, 0.522, 0.498), (0.643, 0.600, 0.380),
-    (0.388, 0.569, 0.569), (0.643, 0.639, 0.510), (0.729, 0.608, 0.459),
-    (0.561, 0.639, 0.510), (0.710, 0.529, 0.490), (0.612, 0.557, 0.639),
-    (0.659, 0.647, 0.620), (0.706, 0.682, 0.529), (0.569, 0.659, 0.670),
-    (0.639, 0.510, 0.569), (0.580, 0.573, 0.549),
+    (0.83, 0.18, 0.18),   # red
+    (0.08, 0.40, 0.75),   # blue
+    (0.18, 0.49, 0.20),   # green
+    (0.80, 0.32, 0.00),   # orange (darkened: was 3.1:1 on white, now 4.4:1)
+    (0.48, 0.12, 0.64),   # purple
+    (0.00, 0.51, 0.56),   # teal
+    (0.76, 0.09, 0.36),   # pink
+    (0.19, 0.25, 0.62),   # indigo
+    (0.47, 0.47, 0.06),   # olive (darkened: was 2.9:1, now 4.7:1)
+    (0.03, 0.42, 0.78),   # cobalt (darkened for contrast on white/card)
+    (0.16, 0.21, 0.58),   # navy
+    (0.01, 0.47, 0.74),   # cerulean
+    (0.25, 0.44, 0.11),   # moss (darkened for contrast on white/card)
+    (0.68, 0.08, 0.34),   # rose
+    (0.76, 0.20, 0.04),   # vermillion (darkened for contrast on white/card)
+    (0.20, 0.41, 0.12),   # forest
+    (0.62, 0.30, 0.02),   # amber (darkened to a burnt amber: was 2.6:1)
+    (0.72, 0.11, 0.11),   # dark red
+    (0.27, 0.15, 0.63),   # deep violet
+    (0.42, 0.11, 0.60),   # violet
 ]
-_PERM = [0, 3, 1, 4, 2, 6, 8, 5, 10, 12, 7, 13, 9, 15, 11, 17, 16, 18, 19, 14]
+# Identity: _TAB20 is ordered so consecutive entries are maximally distinct,
+# so consecutive species ids get consecutive, clearly different colours.
+_PERM = list(range(20))
 
 
 def species_colors(species_ids: List[int]) -> Dict[int, Tuple[float, float, float]]:

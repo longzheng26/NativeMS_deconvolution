@@ -5,7 +5,9 @@ SEARCH: outputs-png
 No matplotlib/PIL: images are rasterised into an RGB buffer and encoded
 with zlib + struct (PNG, colour type 2).  "High resolution" comes from
 rendering at a supersampling factor (``AppConfig.image_scale``, default
-3x -> ~300 dpi-equivalent for the default page size).  The 5x7 font below
+3x -> ~300 dpi-equivalent for the default page size).  A hard floor of
+2K (2560x1440) is enforced regardless of the configured scale, so every
+written PNG is at least 2K resolution.  The 5x7 font below
 is a compact public-domain-style glyph set; unknown characters render as
 space.  Verified visually by rendering a glyph test sheet (see
 IMPLEMENTATION_LOG.md entry v0.3.0).
@@ -21,6 +23,14 @@ from typing import List, Optional, Tuple
 # glyph = 7 rows of 5 bits (MSB left).  Unknown chars -> space.
 _G: dict = {
     " ": (0, 0, 0, 0, 0, 0, 0),
+    # punctuation needed by report labels ("z=10+", "22,500", "0.36 - 0.38");
+    # unknown chars fall back to space, so these MUST exist (SEARCH: outputs-png)
+    "-": (0, 0, 0, 0b01110, 0, 0, 0),
+    "+": (0, 0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0),
+    "=": (0, 0, 0b11111, 0, 0b11111, 0, 0),
+    ".": (0, 0, 0, 0, 0, 0b00110, 0b00110),
+    ",": (0, 0, 0, 0, 0b00110, 0b00110, 0b01100),
+    ":": (0, 0b00110, 0b00110, 0, 0b00110, 0b00110, 0),
     "0": (0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110),
     "1": (0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110),
     "2": (0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111),
@@ -207,10 +217,24 @@ def _frame_axes(png: PNG, x0, y0, x1, y1, color=(51, 51, 51)):
     png.line(x0, y0, x0, y1, color)
 
 
+# Minimum output resolution: every rendered PNG is at least 2K (2560x1440),
+# no matter what ``AppConfig.image_scale`` says (SEARCH: outputs-png).
+MIN_W, MIN_H = 2560, 1440
+
+
+def _min_scale(base_w: int, base_h: int, scale: float) -> float:
+    """Smallest scale factor that keeps the output at or above 2K."""
+    return max(float(scale), MIN_W / base_w, MIN_H / base_h)
+
+
 def render_deconvolution(res, colors: dict, scale: float = 3.0,
                          title: str = "Deconvolved native mass spectrum"
                          ) -> bytes:
-    """High-res PNG bytes of the deconvolved spectrum (SEARCH: outputs-png)."""
+    """High-res PNG bytes of the deconvolved spectrum (SEARCH: outputs-png).
+
+    Output is guaranteed to be at least 2K (2560x1440) resolution.
+    """
+    scale = _min_scale(1000, 460, scale)
     W, H = int(1000 * scale), int(460 * scale)
     png = PNG(W, H)
     x0, y0, x1, y1 = int(70 * scale), int(36 * scale), W - int(16 * scale), H - int(44 * scale)
@@ -247,8 +271,12 @@ def render_deconvolution(res, colors: dict, scale: float = 3.0,
 
 def render_envelopes(res, colors: dict, scale: float = 3.0,
                      title: str = "Charge envelopes" ) -> bytes:
-    """High-res PNG bytes: every species' envelope overlaid (SEARCH: outputs-png)."""
+    """High-res PNG bytes: every species' envelope overlaid (SEARCH: outputs-png).
+
+    Output is guaranteed to be at least 2K (2560x1440) resolution.
+    """
     from ..analysis.envelope import build_envelope
+    scale = _min_scale(1000, 420, scale)
     W, H = int(1000 * scale), int(420 * scale)
     png = PNG(W, H)
     x0, y0, x1, y1 = int(70 * scale), int(36 * scale), W - int(16 * scale), H - int(44 * scale)
@@ -289,6 +317,17 @@ def render_envelopes(res, colors: dict, scale: float = 3.0,
             X, Y = px(z), py(e[z]["inten"])
             png.line(X, y1, X, Y, color, max(1, int(scale)))
             png.circle(X, Y, int(3 * scale), color)
+            # label every charge state with its charge and representative
+            # m/z (same convention as the GUI envelope view, SEARCH:
+            # gui-tk-env).  m/z sits under the apex, clamped inside the plot.
+            sc = max(1, int(scale * 0.7))
+            lab = f"z={z}+"
+            mz = f"{e[z]['mz']:,.0f}"
+            png.text(X - png.text_width(lab, sc) // 2,
+                     max(Y - int(16 * scale), y0 + 2), lab, color, sc)
+            Ylab = min(Y + int(6 * scale), y1 - int(9 * scale))
+            png.text(X - png.text_width(mz, sc) // 2, Ylab, mz,
+                     (90, 90, 90), sc)
     png.text((x0 + x1) // 2 - int(40 * scale), y1 + int(16 * scale),
              "charge state z", (51, 51, 51), max(1, int(scale)))
     return _encode(png)

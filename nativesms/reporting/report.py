@@ -44,7 +44,9 @@ def _output_dir(cfg: AppConfig, input_path: Optional[str],
                 out_dir: Optional[str]) -> str:
     d = out_dir or cfg.output_dir
     if not d:
-        d = os.path.dirname(str(input_path)) if input_path else "."
+        # abspath: a bare filename like "run.raw" has an empty dirname,
+        # which would crash makedirs("") (SEARCH: outputs)
+        d = os.path.dirname(os.path.abspath(str(input_path))) if input_path else "."
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -92,10 +94,10 @@ def _html_report(res: NativeMSAnalysis, cfg: AppConfig, input_path: str,
         sp = r[5]
         col = colors.get(sp, "#333") if isinstance(sp, int) and sp >= 0 else "#333"
         mass = f"{r[0]:,.0f}"
-        rows_html += (f'<tr><td style="color:{col}">{mass}</td>'
+        rows_html += (f'<tr><td style="color:{col};font-weight:bold">{mass}</td>'
                       f"<td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td>"
                       f"<td>{r[4]:.3g}</td>"
-                      f'<td style="color:{col}">{sp}</td></tr>')
+                      f'<td style="color:{col};font-weight:bold">{sp}</td></tr>')
     warn_html = "".join(f"<li>{w}</li>" for w in res.warnings)
     img_html = ""
     for key, cap in (("deconv", "Deconvolved spectrum"),
@@ -107,12 +109,13 @@ def _html_report(res: NativeMSAnalysis, cfg: AppConfig, input_path: str,
 <html><head><meta charset="utf-8">
 <title>UniDec-NativeMS report - {input_path}</title>
 <style>
- body {{ font-family: sans-serif; margin: 24px; color: #222; }}
+ body {{ font-family: sans-serif; margin: 24px; color: #111; }}
  h1 {{ font-size: 20px; }} h2 {{ font-size: 16px; margin-top: 28px; }}
  table {{ border-collapse: collapse; margin-top: 8px; }}
- td, th {{ border: 1px solid #ccc; padding: 4px 10px; font-size: 13px; }}
- th {{ background: #f0f4f8; }}
- .meta {{ color: #555; font-size: 13px; }}
+ td, th {{ border: 1px solid #888; padding: 4px 10px; font-size: 13px; }}
+ th {{ background: #d7e3f0; color: #0b2545; }}
+ tr:nth-child(even) td {{ background: #f4f4f0; }}
+ .meta {{ color: #333; font-size: 13px; }}
 </style></head><body>
 <h1>UniDec-NativeMS report</h1>
 <p class="meta">Input: <b>{input_path}</b><br>

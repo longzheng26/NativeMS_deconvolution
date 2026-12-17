@@ -58,16 +58,16 @@ from ..analysis.pipeline import run_analysis, export_csv
 _BG_PANEL = "#efece6"    # window / panel background (warm matte)
 _BG_CANVAS = "#f7f5f1"   # canvas background
 _CARD = "#fbfaf7"        # rounded plot card
-_GRID = "#8a857b"        # gridlines and minor ticks (v0.6.5: dark enough
-                         # to read as bins on the matte card)
+_GRID = "#6b665e"        # gridlines and minor ticks (darkened: was too
+                         # light to read as bins on the matte card)
 _AXIS = "#000000"        # axis lines, tick marks, tick text, marker outlines
-_MUTED = "#7a776f"       # secondary text
-_PLACE = "#a8a49c"       # placeholder text
-_BG_PIN = "#e6d7c3"      # pinned range band (matte sand)
-_BG_SEL = "#d5dde6"      # current selection band (matte blue-grey)
-_EDGE_SEL = "#5f7d9c"    # selection edge / trace blue
-_HILITE = "#b0563f"      # hover highlight (matte terracotta)
-_BOUND = "#b98a5e"       # charge-bound lines (matte ochre)
+_MUTED = "#55524a"       # secondary text (darkened for legibility)
+_PLACE = "#8b867c"       # placeholder text (darkened for legibility)
+_BG_PIN = "#eed49f"      # pinned range band (saturated sand)
+_BG_SEL = "#c2d2e6"      # current selection band (saturated blue-grey)
+_EDGE_SEL = "#2f62a8"    # selection edge / trace blue (stronger)
+_HILITE = "#c43a14"      # hover highlight (stronger terracotta)
+_BOUND = "#a56a14"       # charge-bound lines (stronger ochre)
 
 UI_FONT_FAMILY = "Arial"  # every font in the app (SEARCH: gui)
 
@@ -952,8 +952,8 @@ class TkApp:
         def btn(text, cmd):
             ttk.Button(bar, text=text, command=cmd).pack(side="left", padx=2)
 
-        btn("Open RAW…", self.action_open)
-        btn("Batch folder…", self.action_batch)
+        btn("Open RAW...", self.action_open)
+        btn("Batch folder...", self.action_batch)
         # Demo data lives in the Help menu (v0.4.0 shipping layout)
         ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=4)
         btn("Apply & re-analyse", self.action_apply)
@@ -965,12 +965,12 @@ class TkApp:
                         command=lambda: setattr(
                             self.cfg, "auto_outputs",
                             bool(self.var_auto_out.get()))).pack(side="left")
-        btn("Export…", self.action_export)
+        btn("Export...", self.action_export)
 
         # global analysis parameters (charge bounds live by the envelope view)
         self.vars = {}
-        specs = [("snr_sigma", "SNR σ", 0.5, 20.0, 0.5),
-                 ("cov_threshold", "cov r≥", 0.0, 1.0, 0.05),
+        specs = [("snr_sigma", "SNR sigma", 0.5, 20.0, 0.5),
+                 ("cov_threshold", "cov r>=", 0.0, 1.0, 0.05),
                  ("mass_min", "mass min", 0, 1e7, 1000.0),
                  ("mass_max", "mass max", 1000, 1e7, 1000.0)]
         for key, label, lo, hi, step in specs:
@@ -1003,7 +1003,7 @@ class TkApp:
         ttk.Button(ctrl, text="Deconvolve slice", command=self.action_deconvolve).pack(side="left", padx=2)
         ttk.Button(ctrl, text="Pin selection", command=self.action_pin).pack(side="left", padx=2)
         ttk.Button(ctrl, text="Clear pins", command=self.action_clear_pins).pack(side="left", padx=2)
-        ttk.Button(ctrl, text="Adducts…", command=self.action_adducts).pack(side="left", padx=2)
+        ttk.Button(ctrl, text="Adducts...", command=self.action_adducts).pack(side="left", padx=2)
 
         self.pin_info = ttk.Label(left, text="No pinned ranges.", padding=4)
         self.pin_info.pack(side="top", fill="x")
@@ -1105,7 +1105,7 @@ class TkApp:
                              "inten", "species")
         self.heads_grouped = {"mass": "Mass (Da)", "rtrange": "RT range (min)",
                               "zrange": "Charge range", "npeaks": "Peaks",
-                              "nadd": "Adduct peaks", "inten": "Σ Intensity",
+                              "nadd": "Adduct peaks", "inten": "Sum Intensity",
                               "species": "Species"}
         self.widths_grouped = {"mass": 100, "rtrange": 130, "zrange": 100,
                                "npeaks": 60, "nadd": 80, "inten": 100,
@@ -1152,11 +1152,11 @@ class TkApp:
         help_menu.add_command(label="Demo data (synthetic run)",
                               command=self.action_demo)
         help_menu.add_separator()
-        help_menu.add_command(label="Documentation…",
+        help_menu.add_command(label="Documentation...",
                               command=lambda: self._show_doc("README.md"))
-        help_menu.add_command(label="Install guide…",
+        help_menu.add_command(label="Install guide...",
                               command=lambda: self._show_doc("INSTALL.md"))
-        help_menu.add_command(label="Implementation log…",
+        help_menu.add_command(label="Implementation log...",
                               command=lambda: self._show_doc(
                                   "IMPLEMENTATION_LOG.md"))
         help_menu.add_separator()
@@ -1643,11 +1643,14 @@ class TkApp:
                 self.table.insert("", "end", values=(
                     f"{p.rt:.2f}", f"{p.mz:.4f}", f"{p.intensity:.3g}",
                     f"{p.snr:.0f}",
-                    p.z if p.z else "—", f"{p.mass:,.0f}" if p.mass else "—",
-                    p.species if p.species >= 0 else "—", status), tags=tags)
+                    # ASCII dashes: the forced app font (SEARCH: gui) has no
+                    # glyph for U+2013/U+2014 on every platform, and Tk's
+                    # per-glyph fallback renders them as garbage boxes.
+                    p.z if p.z else "-", f"{p.mass:,.0f}" if p.mass else "-",
+                    p.species if p.species >= 0 else "-", status), tags=tags)
             suffix = ""
             if len(rows) > len(shown):
-                suffix = f" — capped at {self.MAX_TABLE_ROWS}"
+                suffix = f" - capped at {self.MAX_TABLE_ROWS}"
             self.table_count.configure(
                 text=f"showing {len(shown)} of {len(rows)} peaks{suffix}")
             return
@@ -1656,17 +1659,17 @@ class TkApp:
         rows = build_mass_table_rows(res.deconv_peaks, res.live_peaks)
         rows.sort(key=lambda r: -r["inten"])
         for r in rows:
-            rt_txt = (f"{r['rt0']:.2f} – {r['rt1']:.2f}"
+            rt_txt = (f"{r['rt0']:.2f} - {r['rt1']:.2f}"
                       if r["rt1"] - r["rt0"] > 0.005 else f"{r['rt0']:.2f}")
             if r["z0"] is None:
-                z_txt = "—"
+                z_txt = "-"
             elif r["z1"] > r["z0"]:
-                z_txt = f"{r['z0']} – {r['z1']}"
+                z_txt = f"{r['z0']} - {r['z1']}"
             else:
                 z_txt = f"z={r['z0']}"
             values = (f"{r['mass']:,.0f}", rt_txt, z_txt, str(r["n"]),
                       str(r.get("n_adduct", 0)), f"{r['inten']:.3g}",
-                      str(r["species"]) if r["species"] >= 0 else "—")
+                      str(r["species"]) if r["species"] >= 0 else "-")
             tags = (f"sp{r['species']}",) if r["species"] >= 0 else ()
             self.table.insert("", "end", values=values, tags=tags)
         self.table_count.configure(
@@ -1726,7 +1729,7 @@ class TkApp:
     def _show_envelope(self, species, highlight_z=None):
         env = self.envelopes.get(species, {})
         mass = self.species_mass.get(species)
-        title = (f"Charge envelope — species {species}"
+        title = (f"Charge envelope - species {species}"
                  + (f" ({mass:,.0f} Da)" if mass else "")
                  + (f"   |   highlighted: z={highlight_z}+" if highlight_z else ""))
         self.env_plot.set_envelope(env, title,
@@ -1744,7 +1747,7 @@ class TkApp:
         self._show_envelope(species, charge)
         self._log(f"Locked charge envelope: species {species}"
                   + (f" (z={charge}+)" if charge else "")
-                  + " — hover other peaks to compare; click again to switch.")
+                  + " - hover other peaks to compare; click again to switch.")
 
     # --------------------------------------------------- chromatogram controls
     def _zoom_in(self):

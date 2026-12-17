@@ -203,9 +203,18 @@ def estimate_charges_ladder(peaks: List[Peak], cfg: AppConfig) -> int:
             continue
         cluster_mz = sorted(p.mz for p in cluster)
         todo = [p for p in skeleton if p.z is None]
+        # SEARCH: charge-ladder
+        # Hypotheses whose tight re-match assigns nothing are rejected and
+        # skipped: without this the same non-productive hypothesis can win
+        # the loop forever (todo never shrinks).  Every iteration now either
+        # assigns at least one peak or removes one hypothesis, so the loop
+        # always terminates.
+        rejected = set()
         while todo:
             best, best_key = None, None
             for M in hypotheses:
+                if M in rejected:
+                    continue
                 matches, _score = _match_hypothesis(M, todo, tol_da=0.12)
                 # Charge-bound eligibility: a hypothesis whose matches fall
                 # outside the user's plausible charge window is a *shadow*
@@ -237,6 +246,7 @@ def estimate_charges_ladder(peaks: List[Peak], cfg: AppConfig) -> int:
             if best is None:
                 break
             M, matches = best
+            M_requested = M
             # refine M from the matched peaks, then re-match tightly
             if len(matches) >= 3:
                 M = float(mx.median([z * (p.mz - PROTON_MASS)
@@ -244,11 +254,14 @@ def estimate_charges_ladder(peaks: List[Peak], cfg: AppConfig) -> int:
                 matches, _ = _match_hypothesis(M, todo, tol_da=0.03)
                 matches = {k: v for k, v in matches.items()
                            if cfg.min_charge <= v[1] <= cfg.max_charge}
+            assigned_before = assigned
             for p, z in matches.values():
                 if p.z is None:
                     p.z = z
                     p.mass = z * (p.mz - PROTON_MASS)
                     assigned += 1
+            if assigned == assigned_before:
+                rejected.add(M_requested)
             todo = [p for p in todo if p.z is None]
         for p in skeleton:
             if p.z is not None and p.mass is None:

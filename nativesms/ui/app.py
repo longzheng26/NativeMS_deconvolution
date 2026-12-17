@@ -72,8 +72,8 @@ class MainWindow(QMainWindow):
     def _build_toolbar(self):
         tb = QToolBar("Main")
         self.addToolBar(tb)
-        self._add_action(tb, "Open RAW…", self.action_open)
-        self._add_action(tb, "Batch folder…", self.action_batch)
+        self._add_action(tb, "Open RAW...", self.action_open)
+        self._add_action(tb, "Batch folder...", self.action_batch)
         self._add_action(tb, "Demo data", self.action_demo)
         tb.addSeparator()
         self._add_action(tb, "Pin time range", self.action_pin)
@@ -369,9 +369,9 @@ class MainWindow(QMainWindow):
         self.table.setRowCount(len(rows))
         for r, p in enumerate(rows):
             vals = [f"{p.rt:.2f}", f"{p.mz:.4f}", f"{p.intensity:.3g}",
-                    f"{p.snr:.0f}", str(p.z) if p.z else "—",
-                    f"{p.mass:,.0f}" if p.mass else "—",
-                    str(p.species) if p.species >= 0 else "—",
+                    f"{p.snr:.0f}", str(p.z) if p.z else "-",
+                    f"{p.mass:,.0f}" if p.mass else "-",
+                    str(p.species) if p.species >= 0 else "-",
                     "kept" if id(p) in kept else "filtered"]
             color = None
             if p.species >= 0 and id(p) in kept:

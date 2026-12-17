@@ -1,6 +1,6 @@
 # NativeMS Deconvolution
 
-This is written by Qwen4-35B-A3B. For windows run the run_windows.bat script (requires Python can be installed from app store 3.9+). Linux can be run directly. Other LC/MS data format currently not supported. 
+This is written by Qwen4-35B-A3B. For windows run the run_windows.bat script (requires Python can be installed from app store 3.9+). Linux can run directly. Other LC/MS data format currently not supported. 
 
 
 

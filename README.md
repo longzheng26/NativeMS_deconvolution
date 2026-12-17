@@ -1,5 +1,9 @@
 # NativeMS Deconvolution
 
+This is written by Qwen4-35B-A3B. For windows run the run_windows.bat script (requires Python can be installed from app store 3.9+). Linux can be run directly. Other LC/MS data format currently not supported. 
+
+
+
 A stand-alone Python package for **native mass spectrometry** workflow, built
 around the concepts of [UniDec](https://github.com/michaelmarty/UniDec)
 (Bayesian/charge-envelope deconvolution of mass spectra) but tailored to the

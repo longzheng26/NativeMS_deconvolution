@@ -32,8 +32,8 @@ Only the Python standard library (tkinter/ttk) plus this package's numpy
 core is required.  Heavy work runs in worker threads; the UI updates via
 ``root.after`` so tkinter stays single-threaded.
 
-Pure, head-less-testable helpers live at module level:
-:func:`zoom_view` and :func:`build_envelope` (covered by tests/test_tk_gui.py).
+Pure, display-independent helpers live at module level:
+:func:`zoom_view` and :func:`build_envelope`.
 """
 
 from __future__ import annotations
@@ -57,16 +57,16 @@ from ..analysis.pipeline import run_analysis, export_csv
 _BG_PANEL = "#efece6"    # window / panel background (warm matte)
 _BG_CANVAS = "#f7f5f1"   # canvas background
 _CARD = "#fbfaf7"        # rounded plot card
-_GRID = "#8a857b"        # gridlines and minor ticks (v0.6.5: dark enough
-                         # to read as bins on the matte card)
+_GRID = "#6b665e"        # gridlines and minor ticks (darkened: was too
+                         # light to read as bins on the matte card)
 _AXIS = "#000000"        # axis lines, tick marks, tick text, marker outlines
-_MUTED = "#7a776f"       # secondary text
-_PLACE = "#a8a49c"       # placeholder text
-_BG_PIN = "#e6d7c3"      # pinned range band (matte sand)
-_BG_SEL = "#d5dde6"      # current selection band (matte blue-grey)
-_EDGE_SEL = "#5f7d9c"    # selection edge / trace blue
-_HILITE = "#b0563f"      # hover highlight (matte terracotta)
-_BOUND = "#b98a5e"       # charge-bound lines (matte ochre)
+_MUTED = "#55524a"       # secondary text (darkened for legibility)
+_PLACE = "#8b867c"       # placeholder text (darkened for legibility)
+_BG_PIN = "#eed49f"      # pinned range band (saturated sand)
+_BG_SEL = "#c2d2e6"      # current selection band (saturated blue-grey)
+_EDGE_SEL = "#2f62a8"    # selection edge / trace blue (stronger)
+_HILITE = "#c43a14"      # hover highlight (stronger terracotta)
+_BOUND = "#a56a14"       # charge-bound lines (stronger ochre)
 
 UI_FONT_FAMILY = "Arial"  # every font in the app (SEARCH: gui)
 
@@ -201,14 +201,14 @@ def configure_table_style(root):
 
 
 # --------------------------------------------------------------------------
-# pure helpers (unit-tested without a display)
+# pure helpers (display-independent)
 # --------------------------------------------------------------------------
 def zoom_view(view, factor, center, bounds):
     """Zoom a time-window *view* by ``factor`` around ``center`` minutes.
 
     factor > 1 zooms in, factor < 1 zooms out; the result is clamped to
     ``bounds = (t_min, t_max)`` and never narrower than 2% of the full span
-    nor wider than it.  Pure function -- tested in tests/test_tk_gui.py.
+    nor wider than it.  Pure function.
     """
     a, b = view
     full = bounds[1] - bounds[0]
@@ -234,9 +234,6 @@ def compute_view(full, view, action, focus=None):
     """Chromatogram view arithmetic: zoom in/out, reset, numeric set.
 
     SEARCH: gui-tk-view
-    Pure function (head-less tested by
-    ``tests/test_covariance.py::test_compute_view_zoom_reset_and_set``).
-
     Parameters
     ----------
     full : (t_min, t_max)
@@ -248,7 +245,7 @@ def compute_view(full, view, action, focus=None):
         the view centre when None); "reset" returns ``full``; "set" applies
         ``focus = (a, b)`` as an exact, ordered, clamped range.
 
-    Contract notes (from the spec test):
+    Contract notes:
       * ``compute_view(full, None, "in")`` is a no-op returning ``full`` --
         with no zoom state the buttons only act once a view exists (the GUI
         passes an explicit base view, so wheel/button zoom still works from
@@ -283,7 +280,7 @@ def compute_view(full, view, action, focus=None):
 
 
 # build_envelope lives in analysis/envelope.py (shared with the reporting
-# package); re-exported for tests and older callers.  SEARCH: gui-tk-env
+# package); re-exported for older callers.  SEARCH: gui-tk-env
 from ..analysis.envelope import build_envelope  # noqa: E402,F401
 
 
@@ -292,7 +289,7 @@ def build_mass_spectrum(frame, bin_da=0.02):
 
     SEARCH: gui-tk-mz
     The top 'mass spectrum' view draws exactly this for the analysed
-    slice.  Pure function (tested head-less in tests/test_tk_gui.py).
+    slice.  Pure function.
     """
     if not len(frame):
         return []
@@ -305,8 +302,8 @@ def build_mass_spectrum(frame, bin_da=0.02):
 
 
 # build_mass_table_rows lives in analysis/tablerows.py (shared with the
-# reporting package); re-exported here because tests and older code import
-# it from this module.  SEARCH: gui-tk-table
+# reporting package); re-exported here because older code imports it from
+# this module.  SEARCH: gui-tk-table
 from ..analysis.tablerows import build_mass_table_rows  # noqa: E402,F401
 
 
@@ -1153,6 +1150,8 @@ class TkApp:
         help_menu.add_separator()
         help_menu.add_command(label="Documentation...",
                               command=lambda: self._show_doc("README.md"))
+        help_menu.add_command(label="Install guide...",
+                              command=lambda: self._show_doc("INSTALL.md"))
         help_menu.add_separator()
         help_menu.add_command(label="About UniDec-NativeMS",
                               command=self._about)
@@ -1179,7 +1178,7 @@ class TkApp:
         else:
             text = (f"{name} is not available in this installation.\n\n"
                     "The docs/ folder ships with the source distribution "
-                    "(README.md).")
+                    "(README.md, INSTALL.md).")
         win = tk.Toplevel(self.root)
         win.title(f"{name} — UniDec-NativeMS")
         win.geometry("900x680")

@@ -27,20 +27,20 @@ _TAB20 = [
     (0.83, 0.18, 0.18),   # red
     (0.08, 0.40, 0.75),   # blue
     (0.18, 0.49, 0.20),   # green
-    (0.94, 0.42, 0.00),   # orange
+    (0.80, 0.32, 0.00),   # orange (darkened: was 3.1:1 on white, now 4.4:1)
     (0.48, 0.12, 0.64),   # purple
     (0.00, 0.51, 0.56),   # teal
     (0.76, 0.09, 0.36),   # pink
     (0.19, 0.25, 0.62),   # indigo
-    (0.62, 0.62, 0.14),   # olive
-    (0.12, 0.53, 0.90),   # cobalt
+    (0.47, 0.47, 0.06),   # olive (darkened: was 2.9:1, now 4.7:1)
+    (0.03, 0.42, 0.78),   # cobalt (darkened for contrast on white/card)
     (0.16, 0.21, 0.58),   # navy
     (0.01, 0.47, 0.74),   # cerulean
-    (0.33, 0.55, 0.18),   # moss
+    (0.25, 0.44, 0.11),   # moss (darkened for contrast on white/card)
     (0.68, 0.08, 0.34),   # rose
-    (0.90, 0.29, 0.10),   # vermillion
+    (0.76, 0.20, 0.04),   # vermillion (darkened for contrast on white/card)
     (0.20, 0.41, 0.12),   # forest
-    (0.96, 0.50, 0.09),   # amber
+    (0.62, 0.30, 0.02),   # amber (darkened to a burnt amber: was 2.6:1)
     (0.72, 0.11, 0.11),   # dark red
     (0.27, 0.15, 0.63),   # deep violet
     (0.42, 0.11, 0.60),   # violet

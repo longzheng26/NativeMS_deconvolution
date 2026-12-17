@@ -1,4 +1,4 @@
-"""Synthetic native-MS data generator (demo + tests, no instrument needed).
+"""Synthetic native-MS data generator (demo, no instrument needed).
 
 SEARCH: synthetic-data
 ----------------------
@@ -14,7 +14,7 @@ Generates a plausible LC-MS native run:
   exercised.
 
 Pure standard library (SEARCH: numpy-optional): ``random.Random(seed)`` is
-deterministic across platforms, so tests and demos are reproducible.
+deterministic across platforms, so demos are reproducible.
 Spectra are stored in the internal ``(mz_list, int_list)`` form.
 """
 

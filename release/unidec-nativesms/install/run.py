@@ -11,8 +11,8 @@ Run the package directly from a checkout -- no ``pip install`` step::
     python run.py config show
 
 NOTHING is installed automatically and NOTHING is required beyond a stock
-Python 3.9+: the analysis core, GUI (tkinter fallback), outputs and tests
-are pure standard library (SEARCH: numpy-optional).  numpy is an optional
+Python 3.9+: the analysis core, GUI (tkinter fallback) and outputs are
+pure standard library (SEARCH: numpy-optional).  numpy is an optional
 accelerator: when importable it is used for the float32 storage path and
 the UniDec bridge; when absent the package runs in pure-Python mode (a
 notice is printed once, no install is attempted).

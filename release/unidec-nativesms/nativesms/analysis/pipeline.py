@@ -9,8 +9,8 @@ and returns a :class:`NativeMSAnalysis` holding everything the GUI and the
 batch exporter need.
 
 The pipeline never touches the network, the GUI or instrument drivers --
-it is pure computation, which is what makes it unit-testable and safe to
-run from the CLI in batch mode.
+it is pure computation, which is what makes it safe to run from the CLI
+in batch mode.
 """
 
 from __future__ import annotations

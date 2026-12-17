@@ -15,7 +15,7 @@ from typing import Dict, List
 
 
 def build_mass_table_rows(deconv_peaks, live_peaks) -> List[Dict]:
-    """Group peaks by deconvolved mass (pure; unit-tested head-less)."""
+    """Group peaks by deconvolved mass (pure)."""
     rows = []
     for dp in deconv_peaks:
         members = [live_peaks[i] for i in dp.peak_indices

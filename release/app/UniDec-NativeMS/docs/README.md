@@ -42,12 +42,12 @@ Linux/macOS: `./run_linux.sh demo …`  Windows: `run_windows.bat demo …`
 | Component | Needed? | Behaviour when missing |
 |-----------|---------|------------------------|
 | Python 3.9+ | yes | the only real prerequisite |
-| *anything else* | **no** | the core (analysis, GUI via tkinter, outputs, tests) is pure stdlib (`SEARCH: numpy-optional`) |
+| *anything else* | **no** | the core (analysis, GUI via tkinter, outputs) is pure stdlib (`SEARCH: numpy-optional`) |
 | numpy | no (optional accelerator) | used for the float32 storage path + UniDec bridge when importable; identical results without it |
 | PySide6 + pyqtgraph | no | GUI automatically falls back to the **stdlib tkinter interface** |
 | scipy | no | never used — internal implementations (`SEARCH: snr`, `SEARCH: covariance`) |
 | platformdirs | no | built-in config-dir fallback |
-| epyraw | only for `.raw` files | clear error message; synthetic demo, GUI, outputs & tests all still work |
+| epyraw | only for `.raw` files | clear error message; synthetic demo, GUI & outputs all still work |
 
 ### "Do I need to install anything to load Thermo RAW?" — Yes, exactly one thing
 
@@ -67,7 +67,7 @@ plus a .NET host on the OS:
 * **macOS**: Mono or .NET 8
 
 That install affects **RAW loading only**.  Everything else — GUI, demo data,
-batch, HTML/PNG/Excel outputs, tests — runs with zero installs on a stock
+batch, HTML/PNG/Excel outputs — runs with zero installs on a stock
 Python.  (No internet on the instrument PC?  Copy the `epyraw` wheel and the
 `~/.epyraw` runtime folder from another machine; nothing else is needed.)
 
@@ -84,7 +84,6 @@ python install/run.py process run1.raw    # single file, writes run1_nativesms.c
 python install/run.py config show         # print active configuration
 python install/run.py config set snr_sigma 4.0
 python install/run.py --tk                # (also: nativesms --help after pip install)
-python -m pytest tests -q         # run the test suite
 ```
 
 (After `pip install -e .` the same commands work as `nativesms …`.)
@@ -162,7 +161,6 @@ nativesms/
   ui/app.py           PySide6 GUI (recommended)         (SEARCH: gui-main)
   ui/tk_app.py        stdlib tkinter GUI                (SEARCH: gui-tk)
   cli.py              command line                      (SEARCH: cli)
-tests/               unit + acceptance tests            (SEARCH: tests)
 pyproject.toml       packaging metadata (must stay at root for pip)
 ```
 

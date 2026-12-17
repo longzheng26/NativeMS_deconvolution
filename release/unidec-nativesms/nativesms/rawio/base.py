@@ -9,9 +9,9 @@ third-party packages (numpy-optional policy, SEARCH: numpy-optional):
 * ``times``   -- list[float], retention time in minutes, one per scan;
 * ``spectra`` -- list of ``(mz_list, int_list)`` per scan.
 
-The constructor normalises numpy inputs (arrays from the epyraw backend or
-from tests) into plain lists, so backends and tests keep their convenient
-array syntax while the analysis stays numpy-free.
+The constructor normalises numpy inputs (arrays from the epyraw backend)
+into plain lists, so backends keep their convenient array syntax while the
+analysis stays numpy-free.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def _normalize_spectrum(s):
 
     Accepted input forms (documented convention):
 
-    * numpy 2-D array ``[:, 0]=m/z, [:, 1]=intensity`` (backends/tests);
+    * numpy 2-D array ``[:, 0]=m/z, [:, 1]=intensity`` (backends);
     * **tuple** ``(mz_sequence, intensity_sequence)``;
     * **list** of ``(mz, intensity)`` pairs.
 

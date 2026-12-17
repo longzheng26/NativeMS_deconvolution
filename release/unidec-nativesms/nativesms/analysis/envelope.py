@@ -21,7 +21,7 @@ def build_envelope(peaks, species):
     -------
     dict {z: {"inten": float, "mz": float, "n": int}} where ``mz`` is the
     intensity-weighted representative m/z of that charge state.  Pure
-    function -- tested head-less in tests/test_tk_gui.py.
+    function.
     """
     env: dict = {}
     for p in peaks:

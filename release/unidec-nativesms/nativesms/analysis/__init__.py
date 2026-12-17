@@ -14,5 +14,5 @@ Order of operations (see pipeline.run_analysis for the wiring):
                      surviving peaks, deconv peak picking         (req #4)
 5. ``labeling``   -- automatic, colour-matched peak labels        (req #4)
 
-Every module is pure numpy/scipy and unit-testable without a GUI.
+Every module is pure numpy/scipy and runs without a GUI.
 """

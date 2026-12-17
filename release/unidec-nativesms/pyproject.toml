@@ -22,7 +22,7 @@ keywords = ["mass spectrometry", "native MS", "UniDec", "deconvolution", "thermo
 #   platformdirs      -> config directory (built-in fallback exists)
 # `pip install .` remains supported for the `nativesms` console command.
 # RUN-AS-IS CONTRACT (requirement #7): ZERO required dependencies.  The
-# analysis core, tkinter GUI, outputs and tests are pure Python stdlib
+# analysis core, tkinter GUI and outputs are pure Python stdlib
 # (SEARCH: numpy-optional).  Everything below is optional:
 dependencies = [
 ]
@@ -37,13 +37,9 @@ gui = ["PySide6>=6.5", "pyqtgraph>=0.13"]
 raw = ["epyraw>=0.2"]
 # Nice-to-have config directory handling (stdlib fallback built in).
 config = ["platformdirs>=3.0"]
-dev = ["pytest>=7.0"]
 
 [project.scripts]
 nativesms = "nativesms.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["nativesms*"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]

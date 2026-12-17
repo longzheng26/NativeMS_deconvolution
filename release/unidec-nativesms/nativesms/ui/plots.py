@@ -22,7 +22,7 @@ def species_rgb(species_id: int, colors: dict):
     """Species id -> (r, g, b) 0-255 tuple (gray when unassigned)."""
     rgb = colors.get(species_id)
     if rgb is None:
-        return (150, 150, 150)
+        return (100, 100, 100)
     return tuple(int(round(c * 255)) for c in rgb)
 
 
@@ -101,5 +101,5 @@ def plot_deconvolved(pw, res):
             t.setPos(dp.mass, dp.intensity)
             pw.addItem(t)
     # faint full-spectrum trace underneath
-    pw.plot(x, y, pen=pg.mkPen("#999999", width=1))
+    pw.plot(x, y, pen=pg.mkPen("#777777", width=1))
     pw.autoRange()
